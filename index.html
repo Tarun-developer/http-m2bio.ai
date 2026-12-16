@@ -2,10 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>M2Bio Sciences — The Gut and Brain Company</title>
   <meta name="description" content="M2Bio Sciences — The Gut and Brain Company. Traded on OTCID: SMRES. A UAE Company." />
   <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark" />
+
+  <!-- Preload hero asset -->
+  <link rel="preload" as="image" href="assets/m2bio-sciences.jpg" />
+
+  <!-- Brand SVG Favicon -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Cpath d='M28 14c-7 0-12 5-12 12v12c0 7 5 12 12 12' fill='none' stroke='%2322c55e' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M36 14c7 0 12 5 12 12v12c0 7-5 12-12 12' fill='none' stroke='%237e22ce' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
 
   <!-- Open Graph / Social -->
   <meta property="og:type" content="website" />
@@ -18,6 +29,15 @@
   <meta name="twitter:image" content="assets/m2bio-sciences.jpg" />
 
   <style>
+    :root {
+      --bg: #000000;
+      --green: #22c55e;
+      --purple: #7e22ce;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -26,49 +46,155 @@
 
     html, body {
       width: 100%;
-      height: 100%;
-      background-color: #000000;
-      color: #ffffff;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
     body {
+      position: relative;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       min-height: 100dvh;
-      background: radial-gradient(circle at 50% 50%, rgba(88, 28, 135, 0.14) 0%, rgba(22, 163, 74, 0.06) 45%, #000000 80%);
+      background-color: var(--bg);
+    }
+
+    /* Full-bleed blurred ambient backdrop so widescreens have zero dead black bars */
+    .ambient-backdrop {
+      position: fixed;
+      inset: -40px;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ambient-backdrop img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: blur(55px) saturate(1.25) brightness(0.42);
+      transform: scale(1.08);
     }
 
     main {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      height: 100%;
+      min-height: 100dvh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: clamp(0px, 1.5vw, 24px);
+      padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
     }
 
     .hero-frame {
       position: relative;
+      width: 100%;
+      max-width: 1600px;
       display: flex;
       align-items: center;
       justify-content: center;
-      max-width: 1440px;
-      width: 100%;
+      animation: heroReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
+    /* Feather left/right/top/bottom edges seamlessly into the ambient backdrop */
     .hero-image {
       display: block;
       width: 100%;
       height: auto;
-      max-height: 96dvh;
+      max-height: 100dvh;
       object-fit: contain;
-      border-radius: clamp(0px, 1vw, 12px);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.85);
       user-select: none;
       -webkit-user-drag: none;
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        black 6%,
+        black 94%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        black 6%,
+        black 94%,
+        transparent 100%
+      );
+    }
+
+    /* Crisp mobile info strip so small text in the banner stays legible on phones */
+    .mobile-info {
+      display: none;
+      width: calc(100% - 28px);
+      max-width: 520px;
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: rgba(10, 10, 14, 0.72);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      text-align: center;
+      animation: heroReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .mobile-info__title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #a855f7 0%, #22c55e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .mobile-info__subtitle {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .mobile-info__meta {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .pill__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
     }
 
     .sr-only {
@@ -82,18 +208,83 @@
       white-space: nowrap;
       border: 0;
     }
+
+    @keyframes heroReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Mobile Portrait */
+    @media (max-width: 640px) {
+      main {
+        padding:
+          max(16px, env(safe-area-inset-top))
+          0
+          max(20px, env(safe-area-inset-bottom))
+          0;
+      }
+
+      .hero-image {
+        max-height: 68dvh;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      .mobile-info {
+        display: block;
+      }
+    }
+
+    /* Short landscape screens (e.g. phones rotated horizontally) */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .hero-image {
+        max-height: 100dvh;
+      }
+
+      .mobile-info {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-frame,
+      .mobile-info {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <img src="assets/m2bio-sciences.jpg" alt="" />
+  </div>
+
   <main>
+    <h1 class="sr-only">M2Bio Sciences — The Gut and Brain Company. Traded on OTCID: SMRES. A UAE Company.</h1>
+
     <div class="hero-frame">
-      <h1 class="sr-only">M2Bio Sciences — The Gut and Brain Company. Traded on OTCID: SMRES. A UAE Company.</h1>
       <img
         class="hero-image"
         src="assets/m2bio-sciences.jpg"
         alt="M2Bio Sciences — The Gut and Brain Company. Traded on OTCID: SMRES. A UAE Company."
+        decoding="async"
       />
     </div>
+
+    <section class="mobile-info" aria-label="Company summary">
+      <p class="mobile-info__title">M2Bio Sciences</p>
+      <p class="mobile-info__subtitle">The Gut and Brain Company</p>
+      <div class="mobile-info__meta">
+        <span class="pill"><span class="pill__dot" aria-hidden="true"></span>OTCID: SMRES</span>
+        <span class="pill">A UAE Company</span>
+      </div>
+    </section>
   </main>
 </body>
 </html>
